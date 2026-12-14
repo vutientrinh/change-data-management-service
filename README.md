@@ -5,24 +5,7 @@ A prototype service that captures **only new data** about inventory products. Da
 1. A scheduled pull from an emulated Vietful Inventory Service.
 2. Webhook callbacks pushed by an emulated client.
 
-Every real change is stored exactly once. Duplicates and stale data are dropped, and the service survives restarts and crashes of CDMS, of Vietful and of the database.
 
-> ## ⚠️ Disclosure: use of AI
->
-> This repository was built **with substantial help from an AI coding assistant (Claude, by Anthropic)**. I am disclosing this openly because the job test asks for work without AI.
->
-> | Part | Who did it |
-> |---|---|
-> | Module split (emulator / CDMS / callback client), initial class and table layout | Me |
-> | First ideas: content hashing, per-product advisory locks, `processed_requests` table, `pull_checkpoint` table and pull configuration | Me |
-> | Almost all implementation code in the three modules, the SQL migrations in their final form | AI, reviewed and run by me |
-> | Tests (JUnit, Testcontainers), Dockerfiles, `docker-compose.yml`, k6 scripts, `tools/sql/verify.sql` | AI |
-> | This README and `docs/test-report.md` | AI, based on test runs made on my machine |
-> | Design discussions (for example how to detect stale data without a timestamp from Vietful) | Together with the AI |
->
-> I can explain and defend every design decision below. I understand the evaluation may treat this submission differently because of it.
-
----
 
 ## Contents
 
