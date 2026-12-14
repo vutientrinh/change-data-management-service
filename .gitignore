@@ -1,0 +1,4 @@
+target/
+.vscode/
+.idea/
+postgres-data/

@@ -1,0 +1,36 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: cdms-service
+  datasource:
+    url: ${CDMS_DB_URL:jdbc:postgresql://localhost:5432/cdms?currentSchema=cdms}
+    username: ${CDMS_DB_USER:cdms}
+    password: ${CDMS_DB_PASSWORD:cdms}
+  flyway:
+    schemas: cdms
+    default-schema: cdms
+    create-schemas: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+cdms:
+  vietful:
+    base-url: ${CDMS_VIETFUL_BASE_URL:http://localhost:8081}
+    connection-timeout: 2s
+    read-timeout: 5s
+  pull:
+    enabled: ${PULL_ENABLED:true}
+    interval: ${PULL_INTERVAL_MS:30000}
+    page-size: ${PULL_PAGE_SIZE:500}
+    max-retries: 3
+    retry-delay: 1s
+  webhook:
+    secret: ${CDMS_WEBHOOK_SECRET:local-dev-secret}
+    max-products: 1000
+    max-clock-skew: 5m

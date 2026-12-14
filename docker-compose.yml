@@ -1,0 +1,76 @@
+name: cdms
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: cdms
+      POSTGRES_PASSWORD: cdms
+      POSTGRES_DB: cdms
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cdms -d cdms"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  vietful-emulator:
+    build: ./vietful-emulator
+    environment:
+      VIETFUL_DB_URL: jdbc:postgresql://postgres:5432/cdms?currentSchema=vietful
+      SEEDER_COUNT: ${SEEDER_COUNT:-1000}
+      SIMULATOR_DELAY_MS: ${SIMULATOR_DELAY_MS:-5000}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8081/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  cdms-service:
+    build: ./cdms-service
+    environment:
+      CDMS_DB_URL: jdbc:postgresql://postgres:5432/cdms?currentSchema=cdms
+      CDMS_VIETFUL_BASE_URL: http://vietful-emulator:8081
+      CDMS_WEBHOOK_SECRET: ${CDMS_WEBHOOK_SECRET:-local-dev-secret}
+      PULL_INTERVAL_MS: ${PULL_INTERVAL_MS:-15000}
+      PULL_PAGE_SIZE: ${PULL_PAGE_SIZE:-500}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vietful-emulator:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  callback-client:
+    build: ./callback-client
+    profiles: ["client"]
+    environment:
+      CALLBACK_TARGET_URL: http://cdms-service:8080/api/v1/webhooks/products
+      CDMS_WEBHOOK_SECRET: ${CDMS_WEBHOOK_SECRET:-local-dev-secret}
+      CALLBACK_EVENTS: ${CALLBACK_EVENTS:-200}
+      CALLBACK_CONCURRENCY: ${CALLBACK_CONCURRENCY:-8}
+      CALLBACK_DUPLICATE_RATE: ${CALLBACK_DUPLICATE_RATE:-0.1}
+    depends_on:
+      cdms-service:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  postgres-data:

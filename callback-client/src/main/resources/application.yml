@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: callback-client
+  main:
+    web-application-type: none
+
+callback:
+  enabled: ${CALLBACK_ENABLED:true}
+  target-url: ${CALLBACK_TARGET_URL:http://localhost:8080/api/v1/webhooks/products}
+  secret: ${CDMS_WEBHOOK_SECRET:local-dev-secret}
+  events: ${CALLBACK_EVENTS:200}
+  products-per-event: ${CALLBACK_PRODUCTS_PER_EVENT:5}
+  concurrency: ${CALLBACK_CONCURRENCY:8}
+  duplicate-rate: ${CALLBACK_DUPLICATE_RATE:0.1}
+  product-id-from: ${CALLBACK_PRODUCT_ID_FROM:1000001}
+  product-id-to: ${CALLBACK_PRODUCT_ID_TO:1000500}
+  max-retries: 5
+  retry-delay: 500ms
+  request-timeout: 10s

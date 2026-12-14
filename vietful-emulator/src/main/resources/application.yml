@@ -1,0 +1,43 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: vietful-emulator
+  datasource:
+    url: ${VIETFUL_DB_URL:jdbc:postgresql://localhost:5432/cdms?currentSchema=vietful}
+    username: ${VIETFUL_DB_USER:cdms}
+    password: ${VIETFUL_DB_PASSWORD:cdms}
+  flyway:
+    schemas: vietful
+    default-schema: vietful
+    create-schemas: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      "[hibernate.default_schema]": vietful
+      "[hibernate.default_batch_fetch_size]": 100
+
+emulator:
+  max-page-size: ${EMULATOR_MAX_PAGE_SIZE:500}
+  faults:
+    error-rate: ${EMULATOR_FAULT_ERROR_RATE:0}
+    delay-ms: ${EMULATOR_FAULT_DELAY_MS:0}
+
+simulator:
+  enabled: ${SIMULATOR_ENABLED:true}
+  delay-ms: ${SIMULATOR_DELAY_MS:5000}
+  updates-per-tick: ${SIMULATOR_UPDATES_PER_TICK:5}
+  inserts-per-tick: ${SIMULATOR_INSERTS_PER_TICK:1}
+  seed: ${SIMULATOR_SEED:42}
+  seeder:
+    count: ${SEEDER_COUNT:1000}
+    batch-size: 200
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
